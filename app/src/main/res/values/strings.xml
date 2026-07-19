@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">AutoSkip</string>
+    <string name="service_description">AutoSkip sẽ tự động nhấn Bỏ qua khi thấy quảng cáo.</string>
+</resources>
