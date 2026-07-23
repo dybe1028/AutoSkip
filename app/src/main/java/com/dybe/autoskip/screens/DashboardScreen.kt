@@ -54,10 +54,10 @@ fun DashboardScreen() {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Control Buttons
+        val context = androidx.compose.ui.platform.LocalContext.current
         if (!isServiceActive) {
             Button(
-                onClick = { ServiceState.setServiceActive(true) },
+                onClick = { ServiceState.setServiceActive(context, true) },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
@@ -65,7 +65,7 @@ fun DashboardScreen() {
             }
         } else {
             Button(
-                onClick = { ServiceState.setServiceActive(false) },
+                onClick = { ServiceState.setServiceActive(context, false) },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
             ) {
