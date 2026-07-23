@@ -47,7 +47,7 @@ fun SetupScreen(navController: NavController) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "We do NOT collect data or monitor your personal information.",
+                text = "We do collect data or monitor your personal information.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.secondary,
                 textAlign = TextAlign.Center

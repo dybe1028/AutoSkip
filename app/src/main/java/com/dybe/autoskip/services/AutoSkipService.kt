@@ -13,7 +13,10 @@ import com.dybe.autoskip.models.AnimationType
 import com.dybe.autoskip.models.OverlaySettings
 import com.dybe.autoskip.overlay.BorderOverlay
 import com.dybe.autoskip.utils.ComputerVisionHelper
+import com.dybe.autoskip.utils.DetectionPipeline
 import com.dybe.autoskip.utils.NotificationUtils
+import com.dybe.autoskip.utils.TemplateManager
+import org.opencv.android.OpenCVLoader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -27,7 +30,15 @@ import java.util.concurrent.Executor
 
 class AutoSkipService : AccessibilityService() {
 
-    private val skipKeywords = listOf("bỏ qua quảng cáo", "bỏ qua", "skip ads", "skip ad", "skip", "close", "×", "tiếp theo")
+    // Only match specific skip-ad phrases. Avoid generic words like "tiếp theo", "close", "×"
+    // which appear in unrelated UI elements and cause false positives.
+    private val skipKeywords = listOf(
+        "bỏ qua quảng cáo",
+        "bỏ qua",
+        "skip ads",
+        "skip ad",
+        "skip"
+    )
     private val skipResourceIds = listOf(
         "com.google.android.youtube:id/skip_ad_button",
         "com.google.android.youtube:id/ad_skip_button",
@@ -41,10 +52,24 @@ class AutoSkipService : AccessibilityService() {
     private val computerVisionHelper = ComputerVisionHelper()
     private var pollingJob: Job? = null
 
+    // --- Two-stage verification ---
+    private lateinit var templateManager: TemplateManager
+    private lateinit var detectionPipeline: DetectionPipeline
+
     override fun onCreate() {
         super.onCreate()
         borderOverlay = BorderOverlay(this)
         ServiceState.init(this)
+
+        // Initialise OpenCV native libraries BEFORE creating TemplateManager
+        OpenCVLoader.initLocal()
+
+        templateManager = TemplateManager(this)
+        detectionPipeline = DetectionPipeline(
+            templateManager = templateManager,
+            similarityThreshold = 0.95,  // Stricter: must closely match a real skip button
+            roiExpansionRatio   = 0.15
+        )
         
         serviceScope.launch {
             ServiceState.isServiceActive.collectLatest { active ->
@@ -78,7 +103,7 @@ class AutoSkipService : AccessibilityService() {
                         }
                     }
                 }
-                delay(1200L) // Continuous loop every 1.2s to capture video surface frames
+                delay(700L) // Poll every 700ms for faster skip response
             }
         }
     }
@@ -179,9 +204,16 @@ class AutoSkipService : AccessibilityService() {
 
                     if (bitmap != null) {
                         val copyBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, true)
-                        computerVisionHelper.detectSkipButton(copyBitmap) { bounds ->
-                            clickAtCoordinates(bounds.centerX().toFloat(), bounds.centerY().toFloat())
-                        }
+                        computerVisionHelper.detectSkipButton(
+                            bitmap          = copyBitmap,
+                            verifyCallback  = { bmp, bounds ->
+                                // Stage-2: template matching verification
+                                detectionPipeline.verifyWithTemplateMatching(bmp, bounds)
+                            },
+                            onConfirmedFound = { bounds ->
+                                clickAtCoordinates(bounds.centerX().toFloat(), bounds.centerY().toFloat())
+                            }
+                        )
                     }
                 }
 
