@@ -6,12 +6,14 @@ import android.graphics.Bitmap
 import android.graphics.Path
 import android.graphics.Rect
 import android.os.Build
+import android.util.Log
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.dybe.autoskip.models.AnimationType
 import com.dybe.autoskip.models.OverlaySettings
 import com.dybe.autoskip.overlay.BorderOverlay
+import com.dybe.autoskip.overlay.CursorOverlay
 import com.dybe.autoskip.utils.ComputerVisionHelper
 import com.dybe.autoskip.utils.DetectionPipeline
 import com.dybe.autoskip.utils.NotificationUtils
@@ -48,6 +50,7 @@ class AutoSkipService : AccessibilityService() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var borderOverlay: BorderOverlay
+    private lateinit var cursorOverlay: CursorOverlay
     private var isCurrentlyActive = false
     private val computerVisionHelper = ComputerVisionHelper()
     private var pollingJob: Job? = null
@@ -59,6 +62,7 @@ class AutoSkipService : AccessibilityService() {
     override fun onCreate() {
         super.onCreate()
         borderOverlay = BorderOverlay(this)
+        cursorOverlay = CursorOverlay(this)
         ServiceState.init(this)
 
         // Initialise OpenCV native libraries BEFORE creating TemplateManager
@@ -74,16 +78,32 @@ class AutoSkipService : AccessibilityService() {
         serviceScope.launch {
             ServiceState.isServiceActive.collectLatest { active ->
                 isCurrentlyActive = active
+                Log.d(TAG, "isServiceActive changed -> $active")
                 if (active) {
                     startForegroundService()
+                    Log.d(TAG, "Calling borderOverlay.show() + cursorOverlay.show()")
                     borderOverlay.show(OverlaySettings(animationType = AnimationType.PULSE))
+                    cursorOverlay.show()
                     startPollingLoop()
                 } else {
                     stopForegroundService()
+                    Log.d(TAG, "Calling borderOverlay.hide() + cursorOverlay.hide()")
                     borderOverlay.hide()
+                    cursorOverlay.hide()
                     pollingJob?.cancel()
                 }
             }
+        }
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        Log.d(TAG, "onServiceConnected — accessibility service bound")
+        val currentlyActive = ServiceState.isServiceActive.value
+        Log.d(TAG, "onServiceConnected: currentlyActive=$currentlyActive")
+        if (currentlyActive) {
+            borderOverlay.show(OverlaySettings(animationType = AnimationType.PULSE))
+            cursorOverlay.show()
         }
     }
 
@@ -185,6 +205,10 @@ class AutoSkipService : AccessibilityService() {
     }
 
     private fun clickAtCoordinates(x: Float, y: Float): Boolean {
+        // Hiển thị con trỏ ảo trước khi tap để debug
+        cursorOverlay.moveTo(x, y)
+        cursorOverlay.showClick()
+
         val path = Path().apply { moveTo(x, y) }
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0, 50))
@@ -228,8 +252,14 @@ class AutoSkipService : AccessibilityService() {
 
     override fun onDestroy() {
         super.onDestroy()
+        Log.d(TAG, "onDestroy")
         pollingJob?.cancel()
         serviceScope.cancel()
         borderOverlay.hide()
+        cursorOverlay.hide()
+    }
+
+    companion object {
+        private const val TAG = "AutoSkipService"
     }
 }
