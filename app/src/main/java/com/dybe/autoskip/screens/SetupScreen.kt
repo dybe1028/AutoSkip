@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -16,6 +17,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavController
+import com.dybe.autoskip.R
+import com.dybe.autoskip.services.ServiceState
 import com.dybe.autoskip.utils.isAccessibilityEnabled
 
 @Composable
@@ -23,9 +26,23 @@ fun SetupScreen(navController: NavController) {
     val context = LocalContext.current
     var isGranted by remember { mutableStateOf(isAccessibilityEnabled(context)) }
 
-    // Re-check permission when the user returns to the app
+    LaunchedEffect(Unit) {
+        if (isAccessibilityEnabled(context)) {
+            ServiceState.setServiceActive(context, true)
+            navController.navigate("dashboard") {
+                popUpTo("setup") { inclusive = true }
+            }
+        }
+    }
+
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         isGranted = isAccessibilityEnabled(context)
+        if (isGranted) {
+            ServiceState.setServiceActive(context, true)
+            navController.navigate("dashboard") {
+                popUpTo("setup") { inclusive = true }
+            }
+        }
     }
 
     Scaffold(
@@ -37,7 +54,7 @@ fun SetupScreen(navController: NavController) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "By DyBe - v0.1.0",
+                    text = stringResource(R.string.app_version),
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -60,7 +77,7 @@ fun SetupScreen(navController: NavController) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(modifier = Modifier.height(32.dp))
                 Text(
-                    text = "AutoSkip",
+                    text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontWeight = FontWeight.Black,
                         fontSize = 32.sp
@@ -70,7 +87,7 @@ fun SetupScreen(navController: NavController) {
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Automatic Ad Skipping Assistant",
+                    text = stringResource(R.string.setup_subtitle),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Medium,
                         fontSize = 16.sp
@@ -80,7 +97,7 @@ fun SetupScreen(navController: NavController) {
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
-                    text = "To automatically detect and click 'Skip' buttons, AutoSkip requires Accessibility Permission.",
+                    text = stringResource(R.string.setup_description),
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = 15.sp,
                         lineHeight = 22.sp
@@ -111,13 +128,15 @@ fun SetupScreen(navController: NavController) {
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isGranted) "Permission Granted" else "Permission Required",
+                            text = if (isGranted) stringResource(R.string.setup_permission_granted)
+                                   else stringResource(R.string.setup_permission_required),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = if (isGranted) MaterialTheme.colorScheme.onPrimaryContainer
                                    else MaterialTheme.colorScheme.onErrorContainer
                         )
                         Text(
-                            text = if (isGranted) "AutoSkip Service is ready" else "Enable Accessibility in Settings",
+                            text = if (isGranted) stringResource(R.string.setup_service_ready)
+                                   else stringResource(R.string.setup_enable_accessibility),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (isGranted) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                                    else MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
@@ -130,7 +149,10 @@ fun SetupScreen(navController: NavController) {
                             },
                             shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text("Grant", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+                            Text(
+                                text = stringResource(R.string.setup_btn_grant),
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                            )
                         }
                     }
                 }
@@ -138,7 +160,12 @@ fun SetupScreen(navController: NavController) {
 
             // Continue Button
             Button(
-                onClick = { navController.navigate("dashboard") },
+                onClick = {
+                    ServiceState.setServiceActive(context, true)
+                    navController.navigate("dashboard") {
+                        popUpTo("setup") { inclusive = true }
+                    }
+                },
                 enabled = isGranted,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -146,7 +173,7 @@ fun SetupScreen(navController: NavController) {
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text(
-                    text = "Continue to Dashboard",
+                    text = stringResource(R.string.setup_btn_continue),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp

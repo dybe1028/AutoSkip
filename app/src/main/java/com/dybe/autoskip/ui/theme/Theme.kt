@@ -1,53 +1,69 @@
 package com.dybe.autoskip.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import com.dybe.autoskip.models.AppTheme
 
-private val DarkColorScheme = darkColorScheme(
+// ─── Color Schemes ────────────────────────────────────────────────────────────
+
+private val PurpleDarkScheme = darkColorScheme(
     primary = Purple80,
     secondary = PurpleGrey80,
     tertiary = Pink80
 )
-
-private val LightColorScheme = lightColorScheme(
+private val PurpleLightScheme = lightColorScheme(
     primary = Purple40,
     secondary = PurpleGrey40,
     tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
 )
 
+private val OceanDarkScheme = darkColorScheme(
+    primary = Ocean80,
+    secondary = OceanGrey80,
+    tertiary = OceanAccent80
+)
+private val OceanLightScheme = lightColorScheme(
+    primary = Ocean40,
+    secondary = OceanGrey40,
+    tertiary = OceanAccent40
+)
+
+private val LightScheme = lightColorScheme(
+    primary = LightBlue40,
+    secondary = LightBlueGrey40,
+    tertiary = LightAccent40
+)
+
+private val DarkScheme = darkColorScheme(
+    primary = Dark80,
+    secondary = DarkGrey80,
+    tertiary = DarkAccent80
+)
+
+// ─── AutoSkipTheme ────────────────────────────────────────────────────────────
+
+/**
+ * AutoSkipTheme — Compose theme wrapper.
+ *
+ * Nhận [appTheme] từ [AppSettings] để áp dụng màu sắc phù hợp.
+ * Khi [appTheme] = SYSTEM: tự động theo Light/Dark của hệ thống.
+ */
 @Composable
 fun AutoSkipTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    appTheme: AppTheme = AppTheme.PURPLE,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val isDark = isSystemInDarkTheme()
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val colorScheme = when (appTheme) {
+        AppTheme.SYSTEM -> if (isDark) PurpleDarkScheme else PurpleLightScheme
+        AppTheme.LIGHT  -> LightScheme
+        AppTheme.DARK   -> DarkScheme
+        AppTheme.PURPLE -> if (isDark) PurpleDarkScheme else PurpleLightScheme
+        AppTheme.OCEAN  -> if (isDark) OceanDarkScheme else OceanLightScheme
     }
 
     MaterialTheme(

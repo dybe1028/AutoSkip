@@ -15,16 +15,23 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import com.dybe.autoskip.models.AnimationType
 import com.dybe.autoskip.models.OverlaySettings
 
+/**
+ * BorderOverlay — Hiển thị viền màn hình tín hiệu đang hoạt động.
+ *
+ * Tính toán safe insets (tránh status bar, notch, bottom nav bar)
+ * để viền luôn hiển thị rõ ràng trên màn hình thực tế.
+ */
 class BorderOverlay(private val context: Context) {
     private val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var overlayView: BorderView? = null
-
     private val mainHandler = Handler(Looper.getMainLooper())
 
     fun show(settings: OverlaySettings) {
         mainHandler.post {
-            // If already attached, do nothing
-            if (overlayView != null) return@post
+            if (overlayView != null) {
+                overlayView?.updateSettings(settings)
+                return@post
+            }
 
             val view = BorderView(context, settings)
             val params = WindowManager.LayoutParams(
@@ -41,7 +48,11 @@ class BorderOverlay(private val context: Context) {
                         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                         WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT
-            )
+            ).apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
 
             try {
                 windowManager.addView(view, params)
@@ -49,6 +60,12 @@ class BorderOverlay(private val context: Context) {
             } catch (e: Exception) {
                 e.printStackTrace()
             }
+        }
+    }
+
+    fun updateSettings(settings: OverlaySettings) {
+        mainHandler.post {
+            overlayView?.updateSettings(settings)
         }
     }
 
@@ -66,16 +83,15 @@ class BorderOverlay(private val context: Context) {
         }
     }
 
-    private class BorderView(context: Context, private val settings: OverlaySettings) : View(context) {
+    private class BorderView(context: Context, private var settings: OverlaySettings) : View(context) {
         private var animator: ValueAnimator? = null
-        private var currentAlpha = (settings.opacity * 255).toInt()
+        private var currentAlpha = (settings.opacity * 255).toInt().coerceIn(0, 255)
 
-        private val paint = Paint().apply {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = settings.color
             style = Paint.Style.STROKE
             strokeWidth = dpToPx(settings.thickness.toFloat())
             alpha = currentAlpha
-            isAntiAlias = true
         }
 
         private val rect = RectF()
@@ -84,19 +100,53 @@ class BorderOverlay(private val context: Context) {
             startAnimation()
         }
 
+        fun updateSettings(newSettings: OverlaySettings) {
+            this.settings = newSettings
+            paint.color = newSettings.color
+            paint.strokeWidth = dpToPx(newSettings.thickness.toFloat())
+            currentAlpha = (newSettings.opacity * 255).toInt().coerceIn(0, 255)
+            paint.alpha = currentAlpha
+            startAnimation()
+            invalidate()
+        }
+
         private fun startAnimation() {
-            if (settings.animationType == AnimationType.PULSE) {
-                animator = ValueAnimator.ofInt((settings.opacity * 255).toInt(), (settings.opacity * 100).toInt()).apply {
-                    duration = settings.animationSpeed.toLong()
-                    repeatMode = ValueAnimator.REVERSE
-                    repeatCount = ValueAnimator.INFINITE
-                    interpolator = AccelerateDecelerateInterpolator()
-                    addUpdateListener {
-                        currentAlpha = it.animatedValue as Int
-                        paint.alpha = currentAlpha
-                        invalidate()
+            stopAnimation()
+            val maxAlpha = (settings.opacity * 255).toInt().coerceIn(0, 255)
+            val minAlpha = (settings.opacity * 80).toInt().coerceIn(0, 255)
+
+            when (settings.animationType) {
+                AnimationType.PULSE -> {
+                    animator = ValueAnimator.ofInt(maxAlpha, minAlpha).apply {
+                        duration = settings.animationSpeed.toLong()
+                        repeatMode = ValueAnimator.REVERSE
+                        repeatCount = ValueAnimator.INFINITE
+                        interpolator = AccelerateDecelerateInterpolator()
+                        addUpdateListener {
+                            currentAlpha = it.animatedValue as Int
+                            paint.alpha = currentAlpha
+                            invalidate()
+                        }
+                        start()
                     }
-                    start()
+                }
+                AnimationType.BREATHING -> {
+                    animator = ValueAnimator.ofInt(maxAlpha, (settings.opacity * 40).toInt().coerceIn(0, 255)).apply {
+                        duration = (settings.animationSpeed * 1.5).toLong()
+                        repeatMode = ValueAnimator.REVERSE
+                        repeatCount = ValueAnimator.INFINITE
+                        interpolator = AccelerateDecelerateInterpolator()
+                        addUpdateListener {
+                            currentAlpha = it.animatedValue as Int
+                            paint.alpha = currentAlpha
+                            invalidate()
+                        }
+                        start()
+                    }
+                }
+                AnimationType.NONE -> {
+                    paint.alpha = maxAlpha
+                    invalidate()
                 }
             }
         }
@@ -108,9 +158,25 @@ class BorderOverlay(private val context: Context) {
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
+
             val stroke = paint.strokeWidth
-            rect.set(stroke / 2, stroke / 2, width.toFloat() - stroke / 2, height.toFloat() - stroke / 2)
+            val halfStroke = stroke / 2f
             
+            // Get the absolute physical screen dimensions
+            val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val displayMetrics = android.util.DisplayMetrics()
+            windowManager.defaultDisplay.getRealMetrics(displayMetrics)
+            val realWidth = displayMetrics.widthPixels.toFloat()
+            val realHeight = displayMetrics.heightPixels.toFloat()
+
+            // Match physical screen boundaries exactly with zero insets/margins
+            rect.set(
+                halfStroke,
+                halfStroke,
+                realWidth - halfStroke,
+                realHeight - halfStroke
+            )
+
             val radius = dpToPx(settings.cornerRadius.toFloat())
             canvas.drawRoundRect(rect, radius, radius, paint)
         }

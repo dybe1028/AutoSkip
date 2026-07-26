@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">AutoSkip</string>
+    <string name="service_description">AutoSkip sẽ tự động nhấn Bỏ qua khi phát hiện quảng cáo.</string>
+    <string name="app_version">By DyBe · v0.1.1</string>
+
+    <!-- Common -->
+    <string name="btn_back">Quay lại</string>
+    <string name="btn_save_changes">Lưu thay đổi</string>
+    <string name="btn_apply">Áp dụng</string>
+    <string name="btn_cancel">Hủy</string>
+    <string name="btn_confirm">Xác nhận</string>
+    <string name="label_coming_soon">Sắp có</string>
+    <string name="label_selected">Đã chọn</string>
+    <string name="label_preview">Xem trước</string>
+
+    <!-- Setup Screen -->
+    <string name="setup_subtitle">Trợ lý tự động bỏ qua quảng cáo</string>
+    <string name="setup_description">Để tự động phát hiện và nhấn nút \'Bỏ qua\', AutoSkip cần Quyền truy cập Hỗ trợ tiếp cận (Accessibility).</string>
+    <string name="setup_permission_granted">Đã cấp quyền</string>
+    <string name="setup_permission_required">Yêu cầu cấp quyền</string>
+    <string name="setup_service_ready">Dịch vụ AutoSkip đã sẵn sàng</string>
+    <string name="setup_enable_accessibility">Bật Accessibility trong Cài đặt</string>
+    <string name="setup_btn_grant">Cấp quyền</string>
+    <string name="setup_btn_continue">Tiếp tục đến Dashboard</string>
+
+    <!-- Dashboard Screen -->
+    <string name="dashboard_title">AutoSkip Dashboard</string>
+    <string name="dashboard_status_running">ĐANG CHẠY</string>
+    <string name="dashboard_status_stopped">ĐÃ DỪNG</string>
+    <string name="dashboard_status_active_desc">Tự động hóa &amp; Hiệu ứng viền đang hoạt động</string>
+    <string name="dashboard_status_inactive_desc">Tự động hóa hiện đang tắt</string>
+    <string name="dashboard_btn_enable">Bật tự động hóa</string>
+    <string name="dashboard_btn_disable">Tắt tự động hóa</string>
+    <string name="dashboard_overlay_section_title">⚙️ Hiệu ứng viền &amp; Con trỏ</string>
+    <string name="dashboard_overlay_card_title">Tính năng hiển thị đang bật</string>
+    <string name="dashboard_overlay_card_body">• Viền màn hình: Nhấp nháy báo hiệu đang quét tự động.\n• Con trỏ ảo: Hiển thị vị trí tap thực tế theo thời gian thực.</string>
+    <string name="drawer_open">Mở menu</string>
+
+    <!-- Drawer -->
+    <string name="drawer_title">Khác</string>
+    <string name="drawer_appearance">Giao diện</string>
+    <string name="drawer_cursor">Con trỏ</string>
+    <string name="drawer_border">Viền màn hình</string>
+    <string name="drawer_themes">Chủ đề</string>
+    <string name="drawer_settings">Cài đặt</string>
+    <string name="drawer_about">Về ứng dụng</string>
+    <string name="drawer_collapse">Thu gọn %1$s</string>
+    <string name="drawer_expand">Mở rộng %1$s</string>
+
+    <!-- Cursor Screen -->
+    <string name="cursor_title">Cài đặt con trỏ</string>
+    <string name="cursor_section_preview">Xem trước</string>
+    <string name="cursor_section_color">Màu con trỏ</string>
+    <string name="cursor_section_outline">Màu viền con trỏ</string>
+    <string name="cursor_section_size">Kích thước: %1$s×</string>
+    <string name="cursor_section_shape">Hình dạng</string>
+    <string name="cursor_section_visibility">Chế độ hiển thị</string>
+    <string name="cursor_shape_arrow">Mũi tên</string>
+    <string name="cursor_shape_circle">Hình tròn</string>
+    <string name="cursor_shape_crosshair">Tâm ngắm</string>
+    <string name="cursor_visibility_always">Luôn hiển thị</string>
+    <string name="cursor_visibility_always_desc">Con trỏ luôn hiển thị khi dịch vụ đang chạy</string>
+    <string name="cursor_visibility_ads_only">Chỉ khi phát hiện quảng cáo</string>
+    <string name="cursor_visibility_ads_only_desc">Con trỏ chỉ xuất hiện khi tap quảng cáo, sau đó ẩn sau 5 giây</string>
+    <string name="cursor_size_min">0.5×</string>
+    <string name="cursor_size_max">2.0×</string>
+
+    <!-- Border Screen -->
+    <string name="border_title">Cài đặt viền màn hình</string>
+    <string name="border_section_preview">Xem trước</string>
+    <string name="border_section_color">Màu viền</string>
+    <string name="border_section_thickness">Độ dày: %1$s dp</string>
+    <string name="border_section_corner">Bán kính góc: %1$s dp</string>
+    <string name="border_section_opacity">Độ sáng: %1$s%%</string>
+    <string name="border_section_animation">Hiệu ứng</string>
+    <string name="border_section_speed">Tốc độ: %1$s ms</string>
+    <string name="border_anim_none">Không</string>
+    <string name="border_anim_none_desc">Viền tĩnh</string>
+    <string name="border_anim_pulse">Nhấp nháy</string>
+    <string name="border_anim_pulse_desc">Nhấp nháy nhanh</string>
+    <string name="border_anim_breathing">Nhịp thở</string>
+    <string name="border_anim_breathing_desc">Nhịp nhàng êm dịu</string>
+    <string name="border_thickness_min">1 dp</string>
+    <string name="border_thickness_max">16 dp</string>
+    <string name="border_corner_min">Vuông</string>
+    <string name="border_corner_max">Tròn</string>
+    <string name="border_opacity_min">10%</string>
+    <string name="border_opacity_max">100%</string>
+    <string name="border_speed_min">Nhanh</string>
+    <string name="border_speed_max">Chậm</string>
+    <string name="border_preview_label">Viền màn hình</string>
+
+    <!-- Themes Screen -->
+    <string name="themes_title">Chủ đề</string>
+    <string name="themes_description">Chọn chủ đề màu sắc cho toàn bộ ứng dụng.</string>
+    <string name="themes_sync_overlay_title">Đồng bộ màu viền &amp; con trỏ</string>
+    <string name="themes_sync_overlay_desc">Tự động áp dụng màu chủ đề cho viền và con trỏ</string>
+    <string name="themes_btn_apply">Áp dụng chủ đề</string>
+    <string name="theme_system_name">Theo hệ thống</string>
+    <string name="theme_system_desc">Tự động theo chế độ Sáng / Tối của hệ thống</string>
+    <string name="theme_purple_name">Tím</string>
+    <string name="theme_purple_desc">Màu tím — Mặc định của AutoSkip</string>
+    <string name="theme_light_name">Sáng</string>
+    <string name="theme_light_desc">Xanh sáng — dễ nhìn vào ban ngày</string>
+    <string name="theme_dark_name">Tối</string>
+    <string name="theme_dark_desc">Tím tối — dịu mắt vào ban đêm</string>
+    <string name="theme_ocean_name">Đại dương</string>
+    <string name="theme_ocean_desc">Xanh đại dương — hiện đại và mát mẻ</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Cài đặt</string>
+
+    <!-- Settings: General -->
+    <string name="settings_section_general">Chung</string>
+    <string name="settings_auto_start_title">Tự động bật khi kích hoạt Accessibility</string>
+    <string name="settings_auto_start_desc">Tự động bật tính năng bỏ qua quảng cáo khi dịch vụ Accessibility được bật</string>
+    <string name="settings_notifications_title">Bật thông báo</string>
+    <string name="settings_notifications_desc">Hiển thị thông báo thường trực khi tính năng đang chạy</string>
+    <string name="settings_language_title">Ngôn ngữ</string>
+    <string name="settings_language_desc">Chọn ngôn ngữ hiển thị cho ứng dụng</string>
+    <string name="settings_language_system">Theo hệ thống</string>
+    <string name="settings_language_english">Tiếng Anh (English)</string>
+    <string name="settings_language_vietnamese">Tiếng Việt</string>
+
+    <!-- Settings: Automation -->
+    <string name="settings_section_automation">Tự động hóa</string>
+    <string name="settings_sensitivity_title">Độ nhạy phát hiện</string>
+    <string name="settings_sensitivity_desc">Độ chính xác khi khớp nút Bỏ qua. Càng cao càng ít nhận nhầm</string>
+    <string name="settings_sensitivity_low">Thấp</string>
+    <string name="settings_sensitivity_high">Cao</string>
+    <string name="settings_tap_delay_title">Độ trễ tap: %1$s ms</string>
+    <string name="settings_tap_delay_desc">Thời gian chờ trước khi tap vào nút phát hiện được</string>
+    <string name="settings_cooldown_title">Thời gian chờ giữa 2 lần tap: %1$s ms</string>
+    <string name="settings_cooldown_desc">Khoảng thời gian tối thiểu giữa 2 lần tap liên tiếp</string>
+    <string name="settings_delay_fast">Nhanh</string>
+    <string name="settings_delay_slow">Chậm</string>
+
+    <!-- Settings: Debug -->
+    <string name="settings_section_debug">Ghi log &amp; Sửa lỗi</string>
+    <string name="settings_debug_logs_title">Bật log sửa lỗi</string>
+    <string name="settings_debug_logs_desc">Ghi log chi tiết vào Logcat (tag: AutoSkipService)</string>
+    <string name="settings_debug_boxes_title">Hiển thị khung phát hiện</string>
+    <string name="settings_debug_boxes_desc">Hiển thị khung bao quanh vùng phát hiện (chưa hỗ trợ)</string>
+    <string name="settings_debug_ocr_title">Hiển thị văn bản OCR</string>
+    <string name="settings_debug_ocr_desc">Hiển thị văn bản nhận diện được từ OCR (chưa hỗ trợ)</string>
+
+    <!-- Settings: Data -->
+    <string name="settings_section_data">Dữ liệu</string>
+    <string name="settings_reset_title">Đặt lại tất cả cài đặt</string>
+    <string name="settings_reset_desc">Khôi phục toàn bộ cài đặt về mặc định ban đầu</string>
+    <string name="settings_reset_dialog_title">Đặt lại cài đặt?</string>
+    <string name="settings_reset_dialog_body">Tất cả cài đặt sẽ được khôi phục về mặc định. Hành động này không thể hoàn tác.</string>
+    <string name="settings_export_title">Xuất cấu hình</string>
+    <string name="settings_export_desc">Lưu cài đặt vào tập tin</string>
+    <string name="settings_import_title">Nhập cấu hình</string>
+    <string name="settings_import_desc">Khôi phục cài đặt từ tập tin đã xuất</string>
+
+    <!-- About Screen -->
+    <string name="about_title">Giới thiệu</string>
+</resources>

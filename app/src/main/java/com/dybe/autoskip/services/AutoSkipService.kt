@@ -10,10 +10,9 @@ import android.util.Log
 import android.view.Display
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import com.dybe.autoskip.models.AnimationType
-import com.dybe.autoskip.models.OverlaySettings
 import com.dybe.autoskip.overlay.BorderOverlay
 import com.dybe.autoskip.overlay.CursorOverlay
+import com.dybe.autoskip.settings.AppSettings
 import com.dybe.autoskip.utils.ComputerVisionHelper
 import com.dybe.autoskip.utils.DetectionPipeline
 import com.dybe.autoskip.utils.NotificationUtils
@@ -33,7 +32,6 @@ import java.util.concurrent.Executor
 class AutoSkipService : AccessibilityService() {
 
     // Only match specific skip-ad phrases. Avoid generic words like "tiếp theo", "close", "×"
-    // which appear in unrelated UI elements and cause false positives.
     private val skipKeywords = listOf(
         "bỏ qua quảng cáo",
         "bỏ qua",
@@ -46,6 +44,15 @@ class AutoSkipService : AccessibilityService() {
         "com.google.android.youtube:id/ad_skip_button",
         "com.google.android.youtube:id/skip_ad_button_text",
         "com.google.android.youtube:id/preskip_component"
+    )
+
+    // Bỏ qua thanh thông báo hệ thống và ứng dụng AutoSkip của chính mình
+    private val ignoredPackages = listOf(
+        "com.android.systemui",
+        "com.samsung.android.systemui",
+        "com.miui.securitycenter",
+        "com.oppo.systemui",
+        "com.vivo.systemui"
     )
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -65,25 +72,31 @@ class AutoSkipService : AccessibilityService() {
         cursorOverlay = CursorOverlay(this)
         ServiceState.init(this)
 
+        // Khởi tạo AppSettings để load preferences từ disk
+        AppSettings.init(this)
+
         // Initialise OpenCV native libraries BEFORE creating TemplateManager
         OpenCVLoader.initLocal()
 
         templateManager = TemplateManager(this)
         detectionPipeline = DetectionPipeline(
             templateManager = templateManager,
-            similarityThreshold = 0.95,  // Stricter: must closely match a real skip button
+            similarityThreshold = 0.95,
             roiExpansionRatio   = 0.15
         )
-        
+
+        // Lắng nghe trạng thái Bật/Tắt Automation
         serviceScope.launch {
             ServiceState.isServiceActive.collectLatest { active ->
                 isCurrentlyActive = active
                 Log.d(TAG, "isServiceActive changed -> $active")
                 if (active) {
                     startForegroundService()
+                    val borderSettings = AppSettings.borderSettings.value
+                    val cursorSettings = AppSettings.cursorSettings.value
                     Log.d(TAG, "Calling borderOverlay.show() + cursorOverlay.show()")
-                    borderOverlay.show(OverlaySettings(animationType = AnimationType.PULSE))
-                    cursorOverlay.show()
+                    borderOverlay.show(borderSettings)
+                    cursorOverlay.show(cursorSettings)
                     startPollingLoop()
                 } else {
                     stopForegroundService()
@@ -91,6 +104,24 @@ class AutoSkipService : AccessibilityService() {
                     borderOverlay.hide()
                     cursorOverlay.hide()
                     pollingJob?.cancel()
+                }
+            }
+        }
+
+        // Lắng nghe thay đổi Border Settings thời gian thực
+        serviceScope.launch {
+            AppSettings.borderSettings.collect { settings ->
+                if (isCurrentlyActive) {
+                    borderOverlay.updateSettings(settings)
+                }
+            }
+        }
+
+        // Lắng nghe thay đổi Cursor Settings thời gian thực
+        serviceScope.launch {
+            AppSettings.cursorSettings.collect { settings ->
+                if (isCurrentlyActive) {
+                    cursorOverlay.updateSettings(settings)
                 }
             }
         }
@@ -102,8 +133,8 @@ class AutoSkipService : AccessibilityService() {
         val currentlyActive = ServiceState.isServiceActive.value
         Log.d(TAG, "onServiceConnected: currentlyActive=$currentlyActive")
         if (currentlyActive) {
-            borderOverlay.show(OverlaySettings(animationType = AnimationType.PULSE))
-            cursorOverlay.show()
+            borderOverlay.show(AppSettings.borderSettings.value)
+            cursorOverlay.show(AppSettings.cursorSettings.value)
         }
     }
 
@@ -115,8 +146,8 @@ class AutoSkipService : AccessibilityService() {
                     val rootNode = rootInActiveWindow
                     val activePkg = rootNode?.packageName?.toString()
 
-                    // Do not run on our own app
-                    if (activePkg != null && activePkg != packageName) {
+                    // Không chạy trên app của chính mình và không chạy trên SystemUI (thanh thông báo)
+                    if (shouldScanPackage(activePkg)) {
                         val clickedByTree = findAndClick(rootNode)
                         if (!clickedByTree) {
                             runComputerVisionScan()
@@ -126,6 +157,13 @@ class AutoSkipService : AccessibilityService() {
                 delay(700L) // Poll every 700ms for faster skip response
             }
         }
+    }
+
+    private fun shouldScanPackage(pkgName: String?): Boolean {
+        if (pkgName.isNullOrEmpty()) return false
+        if (pkgName == packageName) return false // App AutoSkip của chính mình
+        if (ignoredPackages.any { pkgName.contains(it, ignoreCase = true) }) return false // Notification shade SystemUI
+        return true
     }
 
     private fun startForegroundService() {
@@ -143,8 +181,9 @@ class AutoSkipService : AccessibilityService() {
         val eventType = event?.eventType
         if (eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED || eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             val rootNode = rootInActiveWindow ?: return
-            
-            if (rootNode.packageName?.toString() == packageName) return
+            val pkg = rootNode.packageName?.toString()
+
+            if (!shouldScanPackage(pkg)) return
 
             val clickedByTree = findAndClick(rootNode)
             if (!clickedByTree) {
@@ -161,9 +200,15 @@ class AutoSkipService : AccessibilityService() {
         val contentDesc = node.contentDescription?.toString()?.lowercase()
         val viewId = node.viewIdResourceName
 
+        // Bỏ qua nếu là chuỗi chứa "autoskip" (tên ứng dụng/thông báo của mình)
+        if (text != null && text.contains("autoskip")) return false
+        if (contentDesc != null && contentDesc.contains("autoskip")) return false
+
         val isResourceIdMatch = viewId != null && skipResourceIds.any { viewId.contains(it, ignoreCase = true) }
         val isTextMatch = skipKeywords.any { keyword ->
-            (text != null && text.contains(keyword)) || (contentDesc != null && contentDesc.contains(keyword))
+            val matchText = text != null && isKeywordMatched(text, keyword)
+            val matchDesc = contentDesc != null && isKeywordMatched(contentDesc, keyword)
+            matchText || matchDesc
         }
 
         if (isResourceIdMatch || isTextMatch) {
@@ -182,6 +227,15 @@ class AutoSkipService : AccessibilityService() {
             if (found) return true
         }
         return false
+    }
+
+    /** Kiếm tra khớp từ khóa bằng Ranh giới từ (Word Boundary) tránh khớp nhầm chữ trong từ ghép như AutoSkip */
+    private fun isKeywordMatched(fullText: String, keyword: String): Boolean {
+        if (keyword == "skip") {
+            // Chỉ khớp khi là từ riêng biệt "skip", không khớp "autoskip"
+            return Regex("\\bskip\\b", RegexOption.IGNORE_CASE).containsMatchIn(fullText)
+        }
+        return fullText.contains(keyword, ignoreCase = true)
     }
 
     private fun performClickOnNodeOrParent(node: AccessibilityNodeInfo): Boolean {

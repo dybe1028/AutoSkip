@@ -1,143 +1,132 @@
-# AutoSkip
+# AutoSkip (v0.1.1)
 
-> **Tự động bỏ qua quảng cáo trên Android** bằng Accessibility Service + Computer Vision hai tầng.
+> **Tự động bỏ qua quảng cáo trên Android** bằng Accessibility Service kết hợp Computer Vision hai tầng & giao diện tùy biến hiện đại.
 
-*Không dành cho người dùng mua YouTube Premium hay dùng PureTuber*
----
-
-## Tính năng
-
-- 🔍 **Phát hiện nút "Bỏ qua / Skip"** tự động trên YouTube và các ứng dụng video khác
-- 🤖 **Pipeline hai tầng** giúp giảm thiểu nhấn nhầm (false positive):
-  - **Tầng 1 – Google ML Kit OCR**: Quét chữ trên màn hình, xác định vùng chứa từ khóa skip/bỏ qua
-  - **Tầng 2 – OpenCV Template Matching**: Xác nhận vùng đó có thực sự là nút bỏ qua không (so sánh với ảnh mẫu thật)
-- 🖱️ **Nhấn tự động** bằng `dispatchGesture()` – vượt qua giới hạn `isClickable` của Accessibility API
-- 🔁 **Quét liên tục** mỗi 1.2 giây để bắt kịp quảng cáo trong video (kể cả khi chạy trên `SurfaceView`)
-- 🛡️ **Bảo vệ tự nhấn nhầm** – app lọc ra package của chính mình trước khi thực hiện bất kỳ hành động nào
-- 🎨 **Border overlay** hiển thị trạng thái service đang hoạt động
-- 💾 **Lưu trạng thái** qua `SharedPreferences` – không mất setting khi restart
+*Không dành cho người dùng mua YouTube Premium hay sử dụng bản mod YouTube.*
 
 ---
 
-## Yêu cầu
+## 🌟 Tính năng nổi bật (v0.1.1)
+
+- 🔍 **Tự động bỏ qua quảng cáo**: Phát hiện và nhấn nút "Bỏ qua / Skip" trên YouTube và các ứng dụng video khác.
+- 🤖 **Phát hiện 2 tầng thông minh**:
+  - **Tầng 1 (Cây UI - Accessibility Node)**: Tìm nút nhanh qua viewId, text, contentDescription mà không tốn pin.
+  - **Tầng 2 (Computer Vision)**: Khi cây UI bị che hoặc nằm trong SurfaceView:
+    - *Stage 1 – ML Kit OCR*: Phát hiện vị trí từ khóa Bỏ qua / Skip trên ảnh màn hình.
+    - *Stage 2 – OpenCV Template Matching*: So sánh vùng phát hiện với ảnh mẫu thật để tránh nhấn nhầm (false positive).
+- 🖼️ **Viền màn hình tràn viền thực tế (Full-screen Overlay Border)**:
+  - Hiển thị viền tín hiệu pulsing / breathing ôm sát viền vật lý của thiết bị.
+  - Tự động xử lý notch/tai thỏ/nốt nốt (display cutout), status bar, navigation bar (cả cử chỉ lẫn 3 nút).
+- 🖱️ **Con trỏ ảo linh hoạt (Virtual Cursor)**:
+  - Hiển thị con trỏ ảo báo hiệu vị trí tap thực tế theo thời gian thực.
+  - Tùy chỉnh màu sắc, viền, hình dạng (arrow, circle, crosshair), kích thước và chế độ hiển thị (Always / Ads Only).
+- 🌐 **Đa ngôn ngữ linh hoạt (Localization)**:
+  - **Theo hệ thống (Follow System)** (mặc định) — Tự động chuyển ngôn ngữ theo điện thoại.
+  - **Tiếng Anh (English)**.
+  - **Tiếng Việt (Vietnamese)**.
+  - Thay đổi ngôn ngữ có hiệu lực ngay lập tức.
+- 🚀 **Khởi chạy thông minh (Smart App Launch)**:
+  - Tự động phát hiện trạng thái quyền Trợ năng (Accessibility Service).
+  - Nếu đã cấp quyền: Bỏ qua màn hình Setup, đi thẳng vào Dashboard ở trạng thái **ĐANG CHẠY (RUNNING)**.
+- 🎨 **Chủ đề & Cài đặt nâng cao**:
+  - Lưu trữ cài đặt phản hồi tức thì bằng Android Jetpack DataStore.
+  - Tùy chỉnh độ nhạy phát hiện, độ trễ tap, cooldown giữa các lần tap, đồng bộ màu sắc theme với overlay.
+
+---
+
+## 📋 Yêu cầu hệ thống
 
 | Mục | Yêu cầu |
 |-----|---------|
 | Android | API 29+ (Android 10+) |
-| Quyền | Accessibility Service |
-| Quyền chụp màn hình | `canTakeScreenshot="true"` (Android 11+) |
+| Quyền chính | Accessibility Service (Dịch vụ Trợ năng) |
+| Quyền chụp màn hình | `canTakeScreenshot="true"` (API 30+) |
 | Quyền cử chỉ | `canPerformGestures="true"` |
+| Ngôn ngữ hỗ trợ | English, Vietnamese, Dynamic System Locale |
 
 ---
 
-## Kiến trúc
+## 🏗️ Kiến trúc ứng dụng
 
 ```
-AutoSkipService (AccessibilityService)
-├── Layer 1: Node Tree Traversal         ← Nhanh, ít tốn pin
-│   └── findAndClick() – tìm nút qua viewId/text trong cây accessibility
+AutoSkip (v0.1.1)
+├── UI & Navigation Layer (Jetpack Compose + AppCompatDelegate)
+│   ├── MainActivity & AppTheme
+│   ├── SetupScreen (Tự động chuyển tiếp nếu đã bật Accessibility)
+│   ├── DashboardScreen (Quản lý Bật/Tắt & xem trạng thái)
+│   ├── SettingsScreen (Cài đặt Chung, Tự động hóa, Ngôn ngữ, Log debug, Data)
+│   ├── CursorScreen, BorderScreen, ThemesScreen & AboutScreen
+│   └── AppDrawer (Menu điều hướng)
 │
-└── Layer 2: Computer Vision (khi Layer 1 thất bại)
-    ├── ComputerVisionHelper             ← ML Kit OCR (Stage 1)
-    ├── TemplateManager                  ← Load ảnh mẫu từ assets/
-    └── DetectionPipeline                ← OpenCV Template Matching (Stage 2)
-```
-
-### Luồng phát hiện (Layer 2)
-
-```
-Screenshot
-    │
-    ▼
-ML Kit OCR ──── Không tìm thấy từ khóa ──→ Kết thúc
-    │
-    ▼ Tìm thấy "skip / bỏ qua"
-Mở rộng ROI (±20%)
-    │
-    ▼
-OpenCV matchTemplate (TM_CCOEFF_NORMED)
-    │
-    ├── score < 0.92 ──→ Bỏ qua (false positive)
-    │
-    └── score ≥ 0.92 ──→ ✅ Click!
+└── Service & Core Automation Layer
+    └── AutoSkipService (AccessibilityService)
+        ├── Layer 1: Accessibility Node Traversal (findAndClick)
+        └── Layer 2: Computer Vision Pipeline
+            ├── ComputerVisionHelper (Google ML Kit OCR)
+            ├── TemplateManager (Load ảnh mẫu từ assets/)
+            └── DetectionPipeline (OpenCV Template Matching)
 ```
 
 ---
 
-## Cấu trúc thư mục
+## 📂 Cấu trúc thư mục dự án
 
 ```
 app/src/main/
 ├── java/com/dybe/autoskip/
-│   ├── services/
-│   │   ├── AutoSkipService.kt       # Accessibility Service chính
-│   │   └── ServiceState.kt          # Quản lý trạng thái + persistence
-│   ├── utils/
-│   │   ├── ComputerVisionHelper.kt  # Stage 1: ML Kit OCR
-│   │   ├── DetectionPipeline.kt     # Stage 2: OpenCV Template Matching
-│   │   ├── TemplateManager.kt       # Load ảnh mẫu từ assets
-│   │   ├── NotificationUtils.kt     # Foreground notification
-│   │   └── PermissionUtils.kt       # Kiểm tra Accessibility enabled
+│   ├── MainActivity.kt               # Main Activity (AppCompatDelegate locale & start destination)
+│   ├── models/
+│   │   ├── AppLanguage.kt            # Enum ngôn ngữ (SYSTEM, ENGLISH, VIETNAMESE)
+│   │   ├── AppTheme.kt               # Enum chủ đề màu sắc
+│   │   ├── CursorSettings.kt         # Model cài đặt con trỏ
+│   │   └── OverlaySettings.kt        # Model cài đặt viền màn hình
 │   ├── overlay/
-│   │   └── BorderOverlay.kt         # Border hiển thị trạng thái
-│   └── models/
-│       └── OverlaySettings.kt
+│   │   ├── BorderOverlay.kt          # Viền màn hình tràn viền thực tế
+│   │   └── CursorOverlay.kt          # Con trỏ ảo hiển thị điểm tap
+│   ├── screens/                      # Giao diện Compose (Dashboard, Setup, Settings...)
+│   ├── services/
+│   │   ├── AutoSkipService.kt        # Accessibility Service chính
+│   │   └── ServiceState.kt           # Quản lý trạng thái Bật/Tắt dịch vụ
+│   ├── settings/
+│   │   ├── AppSettings.kt            # SharedPreference storage cho Overlay & Theme
+│   │   ├── SettingsDataStore.kt      # DataStore Preference keys
+│   │   ├── SettingsRepository.kt     # Repository cho AppPreferences
+│   │   └── SettingsViewModel.kt      # ViewModel cho Settings
+│   └── utils/
+│       ├── ComputerVisionHelper.kt   # ML Kit OCR pass
+│       ├── DetectionPipeline.kt      # OpenCV matching pass
+│       ├── TemplateManager.kt        # Manager quản lý ảnh mẫu
+│       └── PermissionUtils.kt        # Kiểm tra Accessibility service status
 ├── assets/
-│   └── skip_templates/              # Ảnh mẫu nút Skip/Bỏ qua
-│       ├── en_dark.png
-│       ├── en_dark2.png
-│       ├── en_light2.png
-│       └── vi_light.png
+│   └── skip_templates/               # Ảnh mẫu nút Skip/Bỏ qua (Dark/Light)
 └── res/
-    └── xml/
-        └── service_config.xml       # Cấu hình Accessibility Service
+    ├── values/strings.xml            # Chuỗi giao diện tiếng Anh (Default)
+    ├── values-vi/strings.xml         # Chuỗi giao diện tiếng Việt
+    └── xml/locales_config.xml        # Cấu hình Per-app Languages (Android 13+)
 ```
 
 ---
 
-## Cách sử dụng
+## 🛠️ Công nghệ sử dụng
 
-1. Cài APK lên thiết bị
-2. Vào **Cài đặt → Trợ năng (Accessibility) → AutoSkip** → Bật lên
-3. Mở YouTube và phát video có quảng cáo
-4. App sẽ tự động nhấn "Skip / Bỏ qua" khi nút xuất hiện
-
----
-
-## Cấu hình nâng cao
-
-Các thông số có thể chỉnh trong [`AutoSkipService.kt`](app/src/main/java/com/dybe/autoskip/services/AutoSkipService.kt):
-
-| Tham số | Mặc định | Ý nghĩa |
-|---------|---------|---------|
-| `similarityThreshold` | `0.92` | Ngưỡng template matching (0.0–1.0). Tăng nếu nhấn nhầm nhiều, giảm nếu bỏ sót. |
-| `roiExpansionRatio` | `0.20` | Mở rộng vùng ROI thêm 20% mỗi chiều xung quanh OCR bounding box |
-| `delay(1200L)` | `1200ms` | Chu kỳ quét CV (ms). Giảm để nhanh hơn, tăng để tiết kiệm pin hơn. |
-
-### Thêm template mới
-
-Chỉ cần đặt file `.png` vào `assets/skip_templates/` rồi rebuild. `TemplateManager` sẽ tự động load tất cả file trong thư mục đó.
+| Thư viện / API | Mục đích |
+|----------------|----------|
+| **Android Accessibility API** | Đọc cây giao diện UI, thực hiện cử chỉ tap tự động |
+| **Google ML Kit Text Recognition** | Nhận diện văn bản OCR phát hiện vị trí từ khóa skip |
+| **OpenCV 4.9 for Android** | Template matching xác nhận nút bỏ qua thực tế |
+| **Jetpack Compose & Material 3** | Giao diện hiện đại, mượt mà, hỗ trợ Dark Mode & Dynamic Theme |
+| **Android Jetpack DataStore** | Lưu trữ cài đặt bất đồng bộ an toàn & reactive |
+| **AppCompatDelegate & LocaleListCompat** | Chuyển đổi đa ngôn ngữ linh hoạt trên mọi phiên bản Android |
 
 ---
 
-## Công nghệ sử dụng
+## 📝 Nhật ký thay đổi v0.1.1
 
-| Thư viện | Mục đích |
-|---------|---------|
-| Android Accessibility API | Đọc cây UI, điều khiển cử chỉ |
-| Google ML Kit Text Recognition | OCR phát hiện từ khóa skip |
-| OpenCV 4.9 for Android | Template matching xác nhận nút |
-| Kotlin Coroutines | Polling loop bất đồng bộ |
-| Jetpack Compose | Giao diện app |
+- ⚙️ **Sửa lỗi viền màn hình**: Viền overlay mở rộng sát mép màn hình thực tế, xử lý chuẩn notch và navigation bar.
+- 🌐 **Thêm chọn ngôn ngữ**: Hỗ trợ ngôn ngữ Theo hệ thống (mặc định), Tiếng Anh và Tiếng Việt trong Settings → Chung.
+- 🔄 **Khởi chạy thông minh**: Tự động chuyển tiếp đến Dashboard khi quyền Trợ năng đã được cấp.
+- 🛠️ **Cập nhật tương thích**: Cập nhật Theme AppCompat cho tương thích chuẩn hệ thống.
 
 ---
 
-## Lưu ý
-
-- App ~~không~~ **thu thập dữ liệu** nào từ màn hình – tất cả xử lý diễn ra hoàn toàn trên thiết bị (on-device)
-- Chỉ hoạt động khi Accessibility Service được bật; tắt service là app dừng hoàn toàn
-- Một số phiên bản YouTube có thể cập nhật giao diện nút – khi đó cần thêm template mới
-
----
-
-~~*Made with ❤️ by dybe*~~
+*AutoSkip by DyBe · v0.1.1*

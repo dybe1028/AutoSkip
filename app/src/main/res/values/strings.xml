@@ -1,4 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App -->
     <string name="app_name">AutoSkip</string>
-    <string name="service_description">AutoSkip sẽ tự động nhấn Bỏ qua khi thấy quảng cáo.</string>
+    <string name="service_description">AutoSkip will automatically tap Skip when an ad is detected.</string>
+    <string name="app_version">By DyBe · v0.1.1</string>
+
+    <!-- Common -->
+    <string name="btn_back">Back</string>
+    <string name="btn_save_changes">Save Changes</string>
+    <string name="btn_apply">Apply</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_confirm">Confirm</string>
+    <string name="label_coming_soon">Coming Soon</string>
+    <string name="label_selected">Selected</string>
+    <string name="label_preview">Preview</string>
+
+    <!-- Setup Screen -->
+    <string name="setup_subtitle">Automatic Ad Skipping Assistant</string>
+    <string name="setup_description">To automatically detect and click \'Skip\' buttons, AutoSkip requires Accessibility Permission.</string>
+    <string name="setup_permission_granted">Permission Granted</string>
+    <string name="setup_permission_required">Permission Required</string>
+    <string name="setup_service_ready">AutoSkip Service is ready</string>
+    <string name="setup_enable_accessibility">Enable Accessibility in Settings</string>
+    <string name="setup_btn_grant">Grant</string>
+    <string name="setup_btn_continue">Continue to Dashboard</string>
+
+    <!-- Dashboard Screen -->
+    <string name="dashboard_title">AutoSkip Dashboard</string>
+    <string name="dashboard_status_running">RUNNING</string>
+    <string name="dashboard_status_stopped">STOPPED</string>
+    <string name="dashboard_status_active_desc">Automation &amp; Overlays active</string>
+    <string name="dashboard_status_inactive_desc">Automation is currently disabled</string>
+    <string name="dashboard_btn_enable">Enable Automation</string>
+    <string name="dashboard_btn_disable">Disable Automation</string>
+    <string name="dashboard_overlay_section_title">⚙️ Overlay &amp; Visual Indicators</string>
+    <string name="dashboard_overlay_card_title">Active Visual Features</string>
+    <string name="dashboard_overlay_card_body">• Screen Border: Pulsing frame signals active detection.\n• Virtual Cursor: Real-time pointer shows exact tap location.</string>
+    <string name="drawer_open">Open Menu</string>
+
+    <!-- Drawer -->
+    <string name="drawer_title">More</string>
+    <string name="drawer_appearance">Appearance</string>
+    <string name="drawer_cursor">Cursor</string>
+    <string name="drawer_border">Border</string>
+    <string name="drawer_themes">Themes</string>
+    <string name="drawer_settings">Settings</string>
+    <string name="drawer_about">About</string>
+    <string name="drawer_collapse">Collapse %1$s</string>
+    <string name="drawer_expand">Expand %1$s</string>
+
+    <!-- Cursor Screen -->
+    <string name="cursor_title">Cursor Settings</string>
+    <string name="cursor_section_preview">Preview</string>
+    <string name="cursor_section_color">Cursor Color</string>
+    <string name="cursor_section_outline">Outline Color</string>
+    <string name="cursor_section_size">Size: %1$s×</string>
+    <string name="cursor_section_shape">Shape</string>
+    <string name="cursor_section_visibility">Visibility Mode</string>
+    <string name="cursor_shape_arrow">Arrow</string>
+    <string name="cursor_shape_circle">Circle</string>
+    <string name="cursor_shape_crosshair">Crosshair</string>
+    <string name="cursor_visibility_always">Always Visible</string>
+    <string name="cursor_visibility_always_desc">Cursor is always shown while the service is running</string>
+    <string name="cursor_visibility_ads_only">Ads Only</string>
+    <string name="cursor_visibility_ads_only_desc">Cursor appears when an ad is tapped, then hides after 5 seconds</string>
+    <string name="cursor_size_min">0.5×</string>
+    <string name="cursor_size_max">2.0×</string>
+
+    <!-- Border Screen -->
+    <string name="border_title">Border Settings</string>
+    <string name="border_section_preview">Preview</string>
+    <string name="border_section_color">Border Color</string>
+    <string name="border_section_thickness">Thickness: %1$s dp</string>
+    <string name="border_section_corner">Corner Radius: %1$s dp</string>
+    <string name="border_section_opacity">Brightness: %1$s%%</string>
+    <string name="border_section_animation">Animation</string>
+    <string name="border_section_speed">Speed: %1$s ms</string>
+    <string name="border_anim_none">None</string>
+    <string name="border_anim_none_desc">Static border</string>
+    <string name="border_anim_pulse">Pulse</string>
+    <string name="border_anim_pulse_desc">Fast flicker</string>
+    <string name="border_anim_breathing">Breathing</string>
+    <string name="border_anim_breathing_desc">Smooth rhythm</string>
+    <string name="border_thickness_min">1 dp</string>
+    <string name="border_thickness_max">16 dp</string>
+    <string name="border_corner_min">Sharp</string>
+    <string name="border_corner_max">Round</string>
+    <string name="border_opacity_min">10%</string>
+    <string name="border_opacity_max">100%</string>
+    <string name="border_speed_min">Fast</string>
+    <string name="border_speed_max">Slow</string>
+    <string name="border_preview_label">Screen Border</string>
+
+    <!-- Themes Screen -->
+    <string name="themes_title">Themes</string>
+    <string name="themes_description">Choose a theme. It affects the entire app color scheme.</string>
+    <string name="themes_sync_overlay_title">Sync Overlay Colors</string>
+    <string name="themes_sync_overlay_desc">Automatically apply the theme\'s primary color to border and cursor</string>
+    <string name="themes_btn_apply">Apply Theme</string>
+    <string name="theme_system_name">System</string>
+    <string name="theme_system_desc">Follows system Light / Dark setting automatically</string>
+    <string name="theme_purple_name">Purple</string>
+    <string name="theme_purple_desc">Purple — AutoSkip default</string>
+    <string name="theme_light_name">Light</string>
+    <string name="theme_light_desc">Light blue — easy on the eyes during the day</string>
+    <string name="theme_dark_name">Dark</string>
+    <string name="theme_dark_desc">Dark purple — easier on the eyes at night</string>
+    <string name="theme_ocean_name">Ocean</string>
+    <string name="theme_ocean_desc">Deep ocean blue — cool and modern</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+
+    <!-- Settings: General -->
+    <string name="settings_section_general">General</string>
+    <string name="settings_auto_start_title">Auto-start on Accessibility enabled</string>
+    <string name="settings_auto_start_desc">Automatically enable automation when the Accessibility Service is turned on</string>
+    <string name="settings_notifications_title">Enable Notifications</string>
+    <string name="settings_notifications_desc">Show a persistent notification while automation is active</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_desc">Choose the application language</string>
+    <string name="settings_language_system">Follow System</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_vietnamese">Vietnamese</string>
+
+    <!-- Settings: Automation -->
+    <string name="settings_section_automation">Automation</string>
+    <string name="settings_sensitivity_title">Detection Sensitivity</string>
+    <string name="settings_sensitivity_desc">How strictly the detector must match a skip button. Higher = fewer false positives</string>
+    <string name="settings_sensitivity_low">Lenient</string>
+    <string name="settings_sensitivity_high">Strict</string>
+    <string name="settings_tap_delay_title">Tap Delay: %1$s ms</string>
+    <string name="settings_tap_delay_desc">Delay before tapping the detected button</string>
+    <string name="settings_cooldown_title">Cooldown: %1$s ms</string>
+    <string name="settings_cooldown_desc">Minimum wait between two consecutive taps</string>
+    <string name="settings_delay_fast">Fast</string>
+    <string name="settings_delay_slow">Slow</string>
+
+    <!-- Settings: Debug -->
+    <string name="settings_section_debug">Debug</string>
+    <string name="settings_debug_logs_title">Enable Debug Logs</string>
+    <string name="settings_debug_logs_desc">Write verbose detection logs to Logcat (tag: AutoSkipService)</string>
+    <string name="settings_debug_boxes_title">Show Detection Boxes</string>
+    <string name="settings_debug_boxes_desc">Overlay bounding boxes around detected regions (not yet implemented)</string>
+    <string name="settings_debug_ocr_title">Show OCR Text</string>
+    <string name="settings_debug_ocr_desc">Display recognized text from the OCR pass (not yet implemented)</string>
+
+    <!-- Settings: Data -->
+    <string name="settings_section_data">Data</string>
+    <string name="settings_reset_title">Reset All Settings</string>
+    <string name="settings_reset_desc">Restore every setting to its factory default</string>
+    <string name="settings_reset_dialog_title">Reset Settings?</string>
+    <string name="settings_reset_dialog_body">All settings will be restored to their default values. This cannot be undone.</string>
+    <string name="settings_export_title">Export Configuration</string>
+    <string name="settings_export_desc">Save all settings to a file</string>
+    <string name="settings_import_title">Import Configuration</string>
+    <string name="settings_import_desc">Restore settings from a previously exported file</string>
+
+    <!-- About Screen -->
+    <string name="about_title">About</string>
+    <string name="about_description">Automatically detects and clicks supported "Skip" buttons using Android Accessibility.</string>
+    <string name="about_repo_url">https://github.com/dybe1028/AutoSkip</string>
 </resources>
