@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.dybe.autoskip.models.ActivationMode
 import com.dybe.autoskip.models.AppLanguage
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -68,10 +69,22 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Called whenever the user moves any Automation slider. */
-    fun updateAutomation(sensitivity: Float, tapDelayMs: Float, cooldownMs: Float) {
+    /** Called whenever the user moves any Automation slider or switch. */
+    fun updateAutomation(
+        sensitivity: Float,
+        enableImageVerification: Boolean,
+        imageMatchThreshold: Float,
+        tapDelayMs: Float,
+        cooldownMs: Float
+    ) {
         viewModelScope.launch {
-            repository.updateAutomation(sensitivity, tapDelayMs, cooldownMs)
+            repository.updateAutomation(
+                sensitivity,
+                enableImageVerification,
+                imageMatchThreshold,
+                tapDelayMs,
+                cooldownMs
+            )
         }
     }
 
@@ -83,6 +96,20 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     ) {
         viewModelScope.launch {
             repository.updateDebug(debugLogs, showDetectionBoxes, showOcrText)
+        }
+    }
+
+    /** Called whenever the user changes the activation mode preference. */
+    fun updateActivationMode(mode: ActivationMode, dontAskAgain: Boolean) {
+        viewModelScope.launch {
+            repository.updateActivationMode(mode, dontAskAgain)
+        }
+    }
+
+    /** Called whenever the user toggles the auto-start on YouTube switch. */
+    fun updateAutoStartOnYoutube(enabled: Boolean) {
+        viewModelScope.launch {
+            repository.updateAutoStartOnYoutube(enabled)
         }
     }
 

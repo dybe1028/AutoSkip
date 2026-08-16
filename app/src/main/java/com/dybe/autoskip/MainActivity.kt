@@ -7,7 +7,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.os.LocaleListCompat
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -16,6 +15,7 @@ import com.dybe.autoskip.screens.AboutScreen
 import com.dybe.autoskip.screens.BorderScreen
 import com.dybe.autoskip.screens.CursorScreen
 import com.dybe.autoskip.screens.DashboardScreen
+import com.dybe.autoskip.screens.PopupAppearanceScreen
 import com.dybe.autoskip.screens.SettingsScreen
 import com.dybe.autoskip.screens.SetupScreen
 import com.dybe.autoskip.screens.ThemesScreen
@@ -47,11 +47,9 @@ class MainActivity : AppCompatActivity() {
             AppCompatDelegate.setApplicationLocales(locales)
         } catch (_: Exception) {}
 
-        // Kiểm tra quyền Accessibility để chọn màn hình khởi đầu
+        // Kiểm tra quyền Accessibility để chọn màn hình khởi đầu.
+        // KHÔNG tự động bật automation — người dùng phải nhấn nút "Bật tự động hóa".
         val hasPermission = isAccessibilityEnabled(this)
-        if (hasPermission) {
-            ServiceState.setServiceActive(this, true)
-        }
         val startDestination = if (hasPermission) "dashboard" else "setup"
 
         setContent {
@@ -61,13 +59,14 @@ class MainActivity : AppCompatActivity() {
             AutoSkipTheme(appTheme = appTheme) {
                 val navController = rememberNavController()
                 NavHost(navController = navController, startDestination = startDestination) {
-                    composable("setup")     { SetupScreen(navController) }
-                    composable("dashboard") { DashboardScreen(navController) }
-                    composable("cursor")    { CursorScreen(navController) }
-                    composable("border")    { BorderScreen(navController) }
-                    composable("themes")    { ThemesScreen(navController) }
-                    composable("settings")  { SettingsScreen(navController) }
-                    composable("about")     { AboutScreen(navController) }
+                    composable("setup")            { SetupScreen(navController) }
+                    composable("dashboard")         { DashboardScreen(navController) }
+                    composable("cursor")            { CursorScreen(navController) }
+                    composable("border")            { BorderScreen(navController) }
+                    composable("themes")            { ThemesScreen(navController) }
+                    composable("settings")          { SettingsScreen(navController) }
+                    composable("about")             { AboutScreen(navController) }
+                    composable("popup_appearance")  { PopupAppearanceScreen(navController) }
                 }
             }
         }

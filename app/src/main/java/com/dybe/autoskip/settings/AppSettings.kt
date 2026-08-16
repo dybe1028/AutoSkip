@@ -8,6 +8,7 @@ import com.dybe.autoskip.models.CursorSettings
 import com.dybe.autoskip.models.CursorShape
 import com.dybe.autoskip.models.CursorVisibility
 import com.dybe.autoskip.models.OverlaySettings
+import com.dybe.autoskip.models.PopupAppearanceSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -39,6 +40,11 @@ object AppSettings {
     /** Khi bật: màu cursor + border tự động follow màu theme */
     private val _syncOverlayColors = MutableStateFlow(false)
     val syncOverlayColors = _syncOverlayColors.asStateFlow()
+
+    // ─── Popup Appearance ──────────────────────────────────────────────────────
+
+    private val _popupSettings = MutableStateFlow(PopupAppearanceSettings())
+    val popupSettings = _popupSettings.asStateFlow()
 
     // ─── Init ──────────────────────────────────────────────────────────────────
 
@@ -76,6 +82,18 @@ object AppSettings {
         ) { AppTheme.PURPLE }
 
         _syncOverlayColors.value = prefs.getBoolean("sync_overlay_colors", false)
+
+        // Load popup appearance settings
+        val def = PopupAppearanceSettings()
+        _popupSettings.value = PopupAppearanceSettings(
+            backgroundColor   = prefs.getInt("popup_bg_color",            def.backgroundColor),
+            powerEnabledColor = prefs.getInt("popup_power_enabled_color", def.powerEnabledColor),
+            powerDisabledColor= prefs.getInt("popup_power_disabled_color",def.powerDisabledColor),
+            closeColor        = prefs.getInt("popup_close_color",          def.closeColor),
+            textColor         = prefs.getInt("popup_text_color",           def.textColor),
+            dividerColor      = prefs.getInt("popup_divider_color",        def.dividerColor),
+            scale             = prefs.getFloat("popup_scale",              def.scale)
+        )
     }
 
     // ─── Update Cursor ─────────────────────────────────────────────────────────
@@ -128,15 +146,31 @@ object AppSettings {
         }
     }
 
+    // ─── Update Popup ──────────────────────────────────────────────────────────
+
+    fun updatePopup(context: Context, settings: PopupAppearanceSettings) {
+        _popupSettings.value = settings
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit()
+            .putInt("popup_bg_color",             settings.backgroundColor)
+            .putInt("popup_power_enabled_color",  settings.powerEnabledColor)
+            .putInt("popup_power_disabled_color", settings.powerDisabledColor)
+            .putInt("popup_close_color",           settings.closeColor)
+            .putInt("popup_text_color",            settings.textColor)
+            .putInt("popup_divider_color",         settings.dividerColor)
+            .putFloat("popup_scale",               settings.scale)
+            .apply()
+    }
+
     // ─── Helper: seed color cho mỗi theme ─────────────────────────────────────
 
     /** Màu primary seed của mỗi theme (dùng để sync overlay colors) */
     val AppTheme.seedColor: Int
         get() = when (this) {
             AppTheme.SYSTEM -> Color.parseColor("#6200EE")
-            AppTheme.LIGHT -> Color.parseColor("#1976D2")
-            AppTheme.DARK -> Color.parseColor("#BB86FC")
+            AppTheme.LIGHT  -> Color.parseColor("#1976D2")
+            AppTheme.DARK   -> Color.parseColor("#BB86FC")
             AppTheme.PURPLE -> Color.parseColor("#6650A4")
-            AppTheme.OCEAN -> Color.parseColor("#006688")
+            AppTheme.OCEAN  -> Color.parseColor("#006688")
         }
 }

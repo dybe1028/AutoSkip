@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.dybe.autoskip.R
+import com.dybe.autoskip.models.ActivationMode
 import com.dybe.autoskip.models.AppLanguage
 import com.dybe.autoskip.settings.AppPreferences
 import com.dybe.autoskip.settings.SettingsViewModel
@@ -83,7 +84,11 @@ fun SettingsScreen(
             GeneralSection(
                 prefs = prefs,
                 onUpdate = viewModel::updateGeneral,
-                onLanguageSelected = viewModel::updateLanguage
+                onLanguageSelected = viewModel::updateLanguage,
+                onActivationModeChanged = { mode ->
+                    viewModel.updateActivationMode(mode, dontAskAgain = false)
+                },
+                onAutoStartYoutube = viewModel::updateAutoStartOnYoutube
             )
             AutomationSection(prefs = prefs, onUpdate = viewModel::updateAutomation)
             DebugSection(prefs = prefs, onUpdate = viewModel::updateDebug)
@@ -99,7 +104,9 @@ fun SettingsScreen(
 private fun GeneralSection(
     prefs: AppPreferences,
     onUpdate: (autoStart: Boolean, notifications: Boolean) -> Unit,
-    onLanguageSelected: (AppLanguage) -> Unit
+    onLanguageSelected: (AppLanguage) -> Unit,
+    onActivationModeChanged: (ActivationMode) -> Unit,
+    onAutoStartYoutube: (Boolean) -> Unit
 ) {
     SettingsSection(title = stringResource(R.string.settings_section_general)) {
         // Auto-start: reads from AppPreferences; writes back via onUpdate.
@@ -118,6 +125,24 @@ private fun GeneralSection(
             description = stringResource(R.string.settings_notifications_desc),
             checked = prefs.notificationsEnabled,
             onCheckedChange = { onUpdate(prefs.autoStart, it) }
+        )
+
+        HorizontalDivider()
+
+        // Auto-start on YouTube (default: off)
+        SettingSwitch(
+            title = stringResource(R.string.settings_auto_start_youtube_title),
+            description = stringResource(R.string.settings_auto_start_youtube_desc),
+            checked = prefs.autoStartOnYoutube,
+            onCheckedChange = onAutoStartYoutube
+        )
+
+        HorizontalDivider()
+
+        // Activation Mode — Direct vs Popup
+        ActivationModeSection(
+            currentMode = prefs.activationMode,
+            onModeChanged = onActivationModeChanged
         )
 
         HorizontalDivider()
@@ -207,12 +232,92 @@ private fun LanguageSettingItem(
     }
 }
 
+// ─── Activation Mode Setting ──────────────────────────────────────────────────
+
+/**
+ * ActivationModeSection — Radio group cho phép người dùng chọn cách điều khiển AutoSkip.
+ *
+ * Thay đổi mode CHỈ lưu preference — KHÔNG tự động bật/tắt automation.
+ * "Không hỏi lại" bị đặt lại về false khi user chủ động thay đổi ở đây (Settings là nguồn chân lý).
+ */
+@Composable
+private fun ActivationModeSection(
+    currentMode: ActivationMode,
+    onModeChanged: (ActivationMode) -> Unit
+) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(
+            text = stringResource(R.string.settings_activation_mode_title),
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.settings_activation_mode_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(8.dp))
+
+        // Option: Trực tiếp
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onModeChanged(ActivationMode.DIRECT) }
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(
+                selected = currentMode == ActivationMode.DIRECT,
+                onClick = { onModeChanged(ActivationMode.DIRECT) }
+            )
+            Spacer(Modifier.width(8.dp))
+            Column {
+                Text(
+                    text = stringResource(R.string.dialog_mode_direct),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+                )
+                Text(
+                    text = stringResource(R.string.dialog_mode_direct_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        // Option: Popup
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onModeChanged(ActivationMode.POPUP) }
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(
+                selected = currentMode == ActivationMode.POPUP,
+                onClick = { onModeChanged(ActivationMode.POPUP) }
+            )
+            Spacer(Modifier.width(8.dp))
+            Column {
+                Text(
+                    text = stringResource(R.string.dialog_mode_popup),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+                )
+                Text(
+                    text = stringResource(R.string.dialog_mode_popup_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
 // ─── Section: Automation ─────────────────────────────────────────────────────
 
 @Composable
 private fun AutomationSection(
     prefs: AppPreferences,
-    onUpdate: (sensitivity: Float, tapDelay: Float, cooldown: Float) -> Unit
+    onUpdate: (sensitivity: Float, enableImageVerification: Boolean, imageMatchThreshold: Float, tapDelay: Float, cooldown: Float) -> Unit
 ) {
     // Local slider state — we persist only when the user lifts their finger
     // (onValueChangeFinished) to avoid hammering DataStore on every frame.
@@ -228,7 +333,7 @@ private fun AutomationSection(
             description = stringResource(R.string.settings_sensitivity_desc),
             value = sensitivity,
             onValueChange = { sensitivity = it },
-            onValueChangeFinished = { onUpdate(sensitivity, tapDelay, cooldown) },
+            onValueChangeFinished = { onUpdate(sensitivity, prefs.enableImageVerification, prefs.imageMatchThreshold, tapDelay, cooldown) },
             valueRange = 0.80f..1.00f,
             valueLabel = String.format("%.2f", sensitivity),
             startLabel = stringResource(R.string.settings_sensitivity_low),
@@ -243,7 +348,7 @@ private fun AutomationSection(
             description = stringResource(R.string.settings_tap_delay_desc),
             value = tapDelay,
             onValueChange = { tapDelay = it },
-            onValueChangeFinished = { onUpdate(sensitivity, tapDelay, cooldown) },
+            onValueChangeFinished = { onUpdate(sensitivity, prefs.enableImageVerification, prefs.imageMatchThreshold, tapDelay, cooldown) },
             valueRange = 0f..500f,
             valueLabel = "${tapDelay.toInt()} ms",
             startLabel = stringResource(R.string.settings_delay_fast),
@@ -258,7 +363,7 @@ private fun AutomationSection(
             description = stringResource(R.string.settings_cooldown_desc),
             value = cooldown,
             onValueChange = { cooldown = it },
-            onValueChangeFinished = { onUpdate(sensitivity, tapDelay, cooldown) },
+            onValueChangeFinished = { onUpdate(sensitivity, prefs.enableImageVerification, prefs.imageMatchThreshold, tapDelay, cooldown) },
             valueRange = 300f..3000f,
             valueLabel = "${cooldown.toInt()} ms",
             startLabel = stringResource(R.string.settings_delay_fast),

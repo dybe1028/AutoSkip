@@ -53,3 +53,33 @@ enum class AppTheme {
     PURPLE,   // Tím (màu chủ đạo hiện tại)
     OCEAN     // Xanh dương đậm
 }
+
+// ─── Popup Appearance Settings ────────────────────────────────────────────────
+
+/**
+ * PopupAppearanceSettings — Toàn bộ cài đặt giao diện của floating popup.
+ *
+ * Defaults khớp chính xác với màu hard-code hiện tại trong PopupController,
+ * đảm bảo popup trông giống hệt trước khi người dùng thay đổi bất kỳ cài đặt nào.
+ *
+ * Màu lưu dưới dạng ARGB Int (android.graphics.Color int).
+ */
+data class PopupAppearanceSettings(
+    /** Màu nền container của popup. Default: #E6222222 (semi-transparent dark). */
+    val backgroundColor: Int = 0xE6222222.toInt(),
+    /** Màu nút nguồn khi automation đang chạy (active). Default: Material Green 500. */
+    val powerEnabledColor: Int = 0xFF4CAF50.toInt(),
+    /** Màu nút nguồn khi automation tạm dừng (paused). Default: grey. */
+    val powerDisabledColor: Int = 0xFFAAAAAA.toInt(),
+    /** Màu nút đóng (✕). Default: #E57373 (soft red). */
+    val closeColor: Int = 0xFFE57373.toInt(),
+    /** Màu chữ "AutoSkip". Default: white. */
+    val textColor: Int = 0xFFFFFFFF.toInt(),
+    /** Màu đường phân cách giữa các phần. Default: translucent white. */
+    val dividerColor: Int = 0x55FFFFFF,
+    /**
+     * Hệ số tỷ lệ toàn bộ popup (0.5 – 2.0).
+     * Ảnh hưởng đến padding, kích thước icon, cỡ chữ, border-radius và spacing.
+     */
+    val scale: Float = 1.0f
+)

@@ -28,7 +28,6 @@ fun SetupScreen(navController: NavController) {
 
     LaunchedEffect(Unit) {
         if (isAccessibilityEnabled(context)) {
-            ServiceState.setServiceActive(context, true)
             navController.navigate("dashboard") {
                 popUpTo("setup") { inclusive = true }
             }
@@ -38,7 +37,6 @@ fun SetupScreen(navController: NavController) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         isGranted = isAccessibilityEnabled(context)
         if (isGranted) {
-            ServiceState.setServiceActive(context, true)
             navController.navigate("dashboard") {
                 popUpTo("setup") { inclusive = true }
             }
@@ -161,7 +159,6 @@ fun SetupScreen(navController: NavController) {
             // Continue Button
             Button(
                 onClick = {
-                    ServiceState.setServiceActive(context, true)
                     navController.navigate("dashboard") {
                         popUpTo("setup") { inclusive = true }
                     }

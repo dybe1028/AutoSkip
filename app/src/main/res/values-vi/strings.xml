@@ -3,7 +3,7 @@
     <!-- App -->
     <string name="app_name">AutoSkip</string>
     <string name="service_description">AutoSkip sẽ tự động nhấn Bỏ qua khi phát hiện quảng cáo.</string>
-    <string name="app_version">By DyBe · v0.1.1</string>
+    <string name="app_version">By DyBe · v0.1.2</string>
 
     <!-- Common -->
     <string name="btn_back">Quay lại</string>
@@ -11,6 +11,7 @@
     <string name="btn_apply">Áp dụng</string>
     <string name="btn_cancel">Hủy</string>
     <string name="btn_confirm">Xác nhận</string>
+    <string name="btn_ok">OK</string>
     <string name="label_coming_soon">Sắp có</string>
     <string name="label_selected">Đã chọn</string>
     <string name="label_preview">Xem trước</string>
@@ -48,6 +49,18 @@
     <string name="drawer_about">Về ứng dụng</string>
     <string name="drawer_collapse">Thu gọn %1$s</string>
     <string name="drawer_expand">Mở rộng %1$s</string>
+    <string name="drawer_popup">Popup</string>
+
+    <!-- Popup Appearance Screen -->
+    <string name="popup_settings_title">Cài đặt Popup</string>
+    <string name="popup_section_preview">Xem trước</string>
+    <string name="popup_section_bg_color">Màu nền</string>
+    <string name="popup_section_power_enabled">Màu nút nguồn (khi bật)</string>
+    <string name="popup_section_power_disabled">Màu nút nguồn (khi tắt)</string>
+    <string name="popup_section_close_color">Màu nút đóng</string>
+    <string name="popup_section_text_color">Màu chữ</string>
+    <string name="popup_section_size">Kích thước: %1$s×</string>
+    <string name="popup_hex_invalid">Giá trị màu hex không hợp lệ</string>
 
     <!-- Cursor Screen -->
     <string name="cursor_title">Cài đặt con trỏ</string>
@@ -118,6 +131,8 @@
     <string name="settings_auto_start_desc">Tự động bật tính năng bỏ qua quảng cáo khi dịch vụ Accessibility được bật</string>
     <string name="settings_notifications_title">Bật thông báo</string>
     <string name="settings_notifications_desc">Hiển thị thông báo thường trực khi tính năng đang chạy</string>
+    <string name="settings_auto_start_youtube_title">Tự động bật khi mở YouTube</string>
+    <string name="settings_auto_start_youtube_desc">Tự động bật tự động hóa khi YouTube được mở (mặc định: tắt)</string>
     <string name="settings_language_title">Ngôn ngữ</string>
     <string name="settings_language_desc">Chọn ngôn ngữ hiển thị cho ứng dụng</string>
     <string name="settings_language_system">Theo hệ thống</string>
@@ -159,4 +174,16 @@
 
     <!-- About Screen -->
     <string name="about_title">Giới thiệu</string>
+
+    <!-- Mode Selection Dialog -->
+    <string name="dialog_mode_title">Bật dưới dạng:</string>
+    <string name="dialog_mode_direct">Trực tiếp</string>
+    <string name="dialog_mode_direct_desc">Bật và tắt trong ứng dụng</string>
+    <string name="dialog_mode_popup">Popup</string>
+    <string name="dialog_mode_popup_desc">Bạn có thể bật/tắt AutoSkip bằng popup nổi trên mọi ứng dụng.</string>
+    <string name="dialog_mode_dont_ask">Không hỏi lại</string>
+
+    <!-- Settings: Activation Mode -->
+    <string name="settings_activation_mode_title">Phương thức bật AutoSkip</string>
+    <string name="settings_activation_mode_desc">Chọn cách điều khiển AutoSkip. Áp dụng cho lần bật tiếp theo.</string>
 </resources>

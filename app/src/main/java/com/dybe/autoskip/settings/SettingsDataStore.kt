@@ -47,6 +47,16 @@ object SettingsKeys {
     val DETECTION_SENSITIVITY = floatPreferencesKey("detection_sensitivity")
 
     /**
+     * Enable image verification for other skip buttons. (Có is always verified).
+     */
+    val ENABLE_IMAGE_VERIFICATION = booleanPreferencesKey("enable_image_verification")
+
+    /**
+     * Threshold specifically used for the 'Có' image matching verification.
+     */
+    val IMAGE_MATCH_THRESHOLD = floatPreferencesKey("image_match_threshold")
+
+    /**
      * Delay (ms) between detecting a skip button and actually tapping it.
      * Range: 0 – 500 ms.
      */
@@ -73,4 +83,24 @@ object SettingsKeys {
      * NOT YET IMPLEMENTED – stored so the key is ready when the feature lands.
      */
     val SHOW_OCR_TEXT = booleanPreferencesKey("show_ocr_text")
+
+    // ── General (extra) ───────────────────────────────────────────────────────
+    /**
+     * Tự động bật tự động hóa khi người dùng mở YouTube.
+     * Mặc định: false (tắt).
+     */
+    val AUTO_START_ON_YOUTUBE = booleanPreferencesKey("auto_start_on_youtube")
+
+    // ── Activation Mode ───────────────────────────────────────────────────────
+    /**
+     * How the user wants to control AutoSkip: "direct" (in-app) or "popup" (floating overlay).
+     * Default: "direct".
+     */
+    val ACTIVATION_MODE = stringPreferencesKey("activation_mode")
+
+    /**
+     * When true the mode-selection dialog is skipped and [ACTIVATION_MODE] is used directly.
+     * The user can still change the mode from Settings at any time.
+     */
+    val DONT_ASK_AGAIN = booleanPreferencesKey("dont_ask_again")
 }

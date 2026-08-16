@@ -10,6 +10,16 @@ import org.opencv.core.Size
 import org.opencv.imgproc.Imgproc
 
 /**
+ * Result of template matching.
+ */
+data class MatchResult(
+    val isMatch: Boolean,
+    val bestScore: Double,
+    val bestScale: Double,
+    val bestMatchLocation: org.opencv.core.Point?
+)
+
+/**
  * Two-stage detection pipeline:
  *   Stage 1 – ML Kit OCR (handled by [ComputerVisionHelper]) finds candidate regions containing skip text.
  *   Stage 2 – OpenCV Template Matching verifies the candidate region against known skip-button templates.
@@ -17,15 +27,9 @@ import org.opencv.imgproc.Imgproc
  * Only when BOTH stages agree does the pipeline report a confirmed click target.
  *
  * @param templateManager    Provides the list of OpenCV Mat templates to compare against.
- * @param similarityThreshold Minimum normalised cross-correlation score (0..1) required for a match.
- *                            Typical values: 0.90 – 0.95.
- * @param roiExpansionRatio  Fractional amount by which the OCR bounding-box is expanded before
- *                            running template matching. 0.15 means 15 % extra on each side.
  */
 class DetectionPipeline(
-    private val templateManager: TemplateManager,
-    val similarityThreshold: Double = 0.92,
-    val roiExpansionRatio: Double = 0.20
+    private val templateManager: TemplateManager
 ) {
 
     companion object {
@@ -37,22 +41,33 @@ class DetectionPipeline(
      * Verifies whether the region of [screenshot] identified by [ocrBounds] contains a real
      * skip button by running template matching against all available templates.
      *
-     * @return `true` if at least one template matches with a score >= [similarityThreshold].
+     * @param threshold Minimum normalised cross-correlation score (0..1) required for a match.
+     * @param expandAdaptive If true, applies the adaptive margin (max(16, bounds / 2)).
      */
-    fun verifyWithTemplateMatching(screenshot: Bitmap, ocrBounds: Rect): Boolean {
+    fun verifyWithTemplateMatching(
+        screenshot: Bitmap,
+        ocrBounds: Rect,
+        threshold: Double,
+        expandAdaptive: Boolean = true
+    ): MatchResult {
         val templates = templateManager.getTemplates()
         if (templates.isEmpty()) {
-            // No templates loaded → block the click to avoid false positives.
-            // Add template images to assets/skip_templates/ to enable verification.
-            return false
+            return MatchResult(false, 0.0, 1.0, null)
         }
 
         val screenWidth = screenshot.width
         val screenHeight = screenshot.height
 
-        // --- Expand the OCR bounding box ---
-        val expandX = (ocrBounds.width() * roiExpansionRatio).toInt()
-        val expandY = (ocrBounds.height() * roiExpansionRatio).toInt()
+        val expandX: Int
+        val expandY: Int
+        if (expandAdaptive) {
+            expandX = maxOf(16, ocrBounds.width() / 2)
+            expandY = maxOf(16, ocrBounds.height() / 2)
+        } else {
+            expandX = 0
+            expandY = 0
+        }
+
         val roiLeft   = (ocrBounds.left   - expandX).coerceAtLeast(0)
         val roiTop    = (ocrBounds.top    - expandY).coerceAtLeast(0)
         val roiRight  = (ocrBounds.right  + expandX).coerceAtMost(screenWidth)
@@ -60,7 +75,7 @@ class DetectionPipeline(
 
         val roiWidth  = roiRight  - roiLeft
         val roiHeight = roiBottom - roiTop
-        if (roiWidth <= 0 || roiHeight <= 0) return false
+        if (roiWidth <= 0 || roiHeight <= 0) return MatchResult(false, 0.0, 1.0, null)
 
         // --- Convert ROI bitmap → grayscale Mat ---
         val roiBitmap = Bitmap.createBitmap(screenshot, roiLeft, roiTop, roiWidth, roiHeight)
@@ -72,61 +87,61 @@ class DetectionPipeline(
         Imgproc.cvtColor(roiMat, roiGray, Imgproc.COLOR_RGBA2GRAY)
         roiMat.release()
 
-        // --- Try each template ---
+        var globalBestScore = 0.0
+        var globalBestScale = 1.0
+        var globalBestLoc: org.opencv.core.Point? = null
+
+        val scales = listOf(0.8, 0.9, 1.0, 1.1, 1.2)
+
         for (templateMat in templates) {
             val templateGray = Mat()
             Imgproc.cvtColor(templateMat, templateGray, Imgproc.COLOR_RGBA2GRAY)
 
-            // Template must be smaller than ROI
-            if (templateGray.rows() > roiGray.rows() || templateGray.cols() > roiGray.cols()) {
-                // Scale template down to fit ROI if needed
-                val scaleW = roiGray.cols().toDouble() / templateGray.cols()
-                val scaleH = roiGray.rows().toDouble() / templateGray.rows()
-                val scale  = minOf(scaleW, scaleH) * 0.9  // 90 % of fit → small margin
-                if (scale < 0.1) { templateGray.release(); continue }
+            for (scale in scales) {
                 val scaledTemplate = Mat()
-                Imgproc.resize(
-                    templateGray, scaledTemplate,
-                    Size(templateGray.cols() * scale, templateGray.rows() * scale)
-                )
-                templateGray.release()
+                val targetSize = Size(templateGray.cols() * scale, templateGray.rows() * scale)
+                
+                // Skip if scaled template is larger than ROI
+                if (targetSize.width > roiGray.cols() || targetSize.height > roiGray.rows()) {
+                    continue
+                }
 
-                val score = runMatchTemplate(roiGray, scaledTemplate)
+                Imgproc.resize(templateGray, scaledTemplate, targetSize)
+
+                val resultCols = roiGray.cols() - scaledTemplate.cols() + 1
+                val resultRows = roiGray.rows() - scaledTemplate.rows() + 1
+                if (resultCols <= 0 || resultRows <= 0) {
+                    scaledTemplate.release()
+                    continue
+                }
+
+                val result = Mat(resultRows, resultCols, CvType.CV_32FC1)
+                Imgproc.matchTemplate(roiGray, scaledTemplate, result, MATCH_METHOD)
+
+                val minMaxResult = Core.minMaxLoc(result)
+                result.release()
                 scaledTemplate.release()
-                if (score >= similarityThreshold) {
-                    roiGray.release()
-                    return true
+
+                if (minMaxResult.maxVal > globalBestScore) {
+                    globalBestScore = minMaxResult.maxVal
+                    globalBestScale = scale
+                    globalBestLoc = minMaxResult.maxLoc
                 }
-            } else {
-                val score = runMatchTemplate(roiGray, templateGray)
-                templateGray.release()
-                if (score >= similarityThreshold) {
-                    roiGray.release()
-                    return true
-                }
+            }
+            templateGray.release()
+            
+            // Short-circuit if we found a very good match
+            if (globalBestScore >= threshold) {
+                break
             }
         }
 
         roiGray.release()
-        return false
-    }
-
-    // ---------------------------------------------------------------------------
-    //  Internals
-    // ---------------------------------------------------------------------------
-
-    private fun runMatchTemplate(source: Mat, template: Mat): Double {
-        val resultCols = source.cols() - template.cols() + 1
-        val resultRows = source.rows() - template.rows() + 1
-        if (resultCols <= 0 || resultRows <= 0) return 0.0
-
-        val result = Mat(resultRows, resultCols, CvType.CV_32FC1)
-        Imgproc.matchTemplate(source, template, result, MATCH_METHOD)
-
-        val minMaxResult = Core.minMaxLoc(result)
-        result.release()
-
-        // TM_CCOEFF_NORMED: maxVal is the best match score
-        return minMaxResult.maxVal
+        return MatchResult(
+            isMatch = globalBestScore >= threshold,
+            bestScore = globalBestScore,
+            bestScale = globalBestScale,
+            bestMatchLocation = globalBestLoc
+        )
     }
 }

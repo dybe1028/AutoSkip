@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NearMe
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.runtime.Composable
@@ -93,6 +94,14 @@ fun AppDrawer(
                         icon = Icons.Outlined.ColorLens,
                         onClick = {
                             onNavigate("themes")
+                            onCloseDrawer()
+                        }
+                    )
+                    AppDrawerItem(
+                        label = stringResource(R.string.drawer_popup),
+                        icon = Icons.Outlined.Widgets,
+                        onClick = {
+                            onNavigate("popup_appearance")
                             onCloseDrawer()
                         }
                     )

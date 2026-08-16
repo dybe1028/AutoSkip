@@ -161,20 +161,18 @@ class BorderOverlay(private val context: Context) {
 
             val stroke = paint.strokeWidth
             val halfStroke = stroke / 2f
-            
-            // Get the absolute physical screen dimensions
-            val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-            val displayMetrics = android.util.DisplayMetrics()
-            windowManager.defaultDisplay.getRealMetrics(displayMetrics)
-            val realWidth = displayMetrics.widthPixels.toFloat()
-            val realHeight = displayMetrics.heightPixels.toFloat()
 
-            // Match physical screen boundaries exactly with zero insets/margins
+            // Dùng kích thước thực tế của view (= kích thước canvas được WM cấp phát).
+            // Đảm bảo rect luôn nằm trong canvas, không bị cắt.
+            // WM với FLAG_LAYOUT_NO_LIMITS sẽ tự xác định bao nhiêu space được cấp.
+            val w = width.toFloat()
+            val h = height.toFloat()
+
             rect.set(
                 halfStroke,
                 halfStroke,
-                realWidth - halfStroke,
-                realHeight - halfStroke
+                w - halfStroke,
+                h - halfStroke
             )
 
             val radius = dpToPx(settings.cornerRadius.toFloat())

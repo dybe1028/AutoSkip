@@ -3,7 +3,7 @@
     <!-- App -->
     <string name="app_name">AutoSkip</string>
     <string name="service_description">AutoSkip will automatically tap Skip when an ad is detected.</string>
-    <string name="app_version">By DyBe · v0.1.1</string>
+    <string name="app_version">By DyBe · v0.1.2</string>
 
     <!-- Common -->
     <string name="btn_back">Back</string>
@@ -11,6 +11,7 @@
     <string name="btn_apply">Apply</string>
     <string name="btn_cancel">Cancel</string>
     <string name="btn_confirm">Confirm</string>
+    <string name="btn_ok">OK</string>
     <string name="label_coming_soon">Coming Soon</string>
     <string name="label_selected">Selected</string>
     <string name="label_preview">Preview</string>
@@ -48,6 +49,18 @@
     <string name="drawer_about">About</string>
     <string name="drawer_collapse">Collapse %1$s</string>
     <string name="drawer_expand">Expand %1$s</string>
+    <string name="drawer_popup">Popup</string>
+
+    <!-- Popup Appearance Screen -->
+    <string name="popup_settings_title">Popup Settings</string>
+    <string name="popup_section_preview">Preview</string>
+    <string name="popup_section_bg_color">Background Color</string>
+    <string name="popup_section_power_enabled">Power Button Color (Active)</string>
+    <string name="popup_section_power_disabled">Power Button Color (Paused)</string>
+    <string name="popup_section_close_color">Close Button Color</string>
+    <string name="popup_section_text_color">Text Color</string>
+    <string name="popup_section_size">Size: %1$s×</string>
+    <string name="popup_hex_invalid">Invalid hex color value</string>
 
     <!-- Cursor Screen -->
     <string name="cursor_title">Cursor Settings</string>
@@ -118,6 +131,8 @@
     <string name="settings_auto_start_desc">Automatically enable automation when the Accessibility Service is turned on</string>
     <string name="settings_notifications_title">Enable Notifications</string>
     <string name="settings_notifications_desc">Show a persistent notification while automation is active</string>
+    <string name="settings_auto_start_youtube_title">Auto-start on YouTube</string>
+    <string name="settings_auto_start_youtube_desc">Automatically enable automation when YouTube is opened (default: off)</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_language_desc">Choose the application language</string>
     <string name="settings_language_system">Follow System</string>
@@ -161,4 +176,16 @@
     <string name="about_title">About</string>
     <string name="about_description">Automatically detects and clicks supported "Skip" buttons using Android Accessibility.</string>
     <string name="about_repo_url">https://github.com/dybe1028/AutoSkip</string>
+
+    <!-- Mode Selection Dialog -->
+    <string name="dialog_mode_title">Enable as:</string>
+    <string name="dialog_mode_direct">Direct</string>
+    <string name="dialog_mode_direct_desc">Enable and disable within the app</string>
+    <string name="dialog_mode_popup">Popup</string>
+    <string name="dialog_mode_popup_desc">You can toggle AutoSkip using a floating popup above any app.</string>
+    <string name="dialog_mode_dont_ask">Don\u2019t ask again</string>
+
+    <!-- Settings: Activation Mode -->
+    <string name="settings_activation_mode_title">AutoSkip Activation Method</string>
+    <string name="settings_activation_mode_desc">Choose how AutoSkip is controlled. Applies on the next start.</string>
 </resources>
